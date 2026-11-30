@@ -5,10 +5,15 @@
 #include <allegro5/allegro.h>
 #include <allegro5/allegro_primitives.h>
 #include <allegro5/allegro_font.h>
+#include "Tablero.h"
 
 void menu(ALLEGRO_DISPLAY *, int, int, ALLEGRO_FONT *);
 
 void titulo(ALLEGRO_DISPLAY *display, int realWidth, int realHeight, ALLEGRO_FONT *font, ALLEGRO_FONT *font2){
+    Tablero t;
+    t.mezclar();
+    Tablero meta;
+
     // empieza la cola y registra cualquier evento
     ALLEGRO_EVENT_QUEUE *start = al_create_event_queue();
     al_register_event_source(start, al_get_keyboard_event_source());

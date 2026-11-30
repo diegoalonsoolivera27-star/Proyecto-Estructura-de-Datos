@@ -7,7 +7,7 @@
 #include <allegro5/allegro_font.h>
 
 void modoManual();
-void modoInteligente();
+void modoInteligente(ALLEGRO_DISPLAY *, int, int);
 
 void menu(ALLEGRO_DISPLAY *display, int realWidth, int realHeight, ALLEGRO_FONT *font){
     ALLEGRO_EVENT_QUEUE *cola = al_create_event_queue();
@@ -80,7 +80,7 @@ void menu(ALLEGRO_DISPLAY *display, int realWidth, int realHeight, ALLEGRO_FONT 
                         al_flip_display();
                         al_rest(0.02);
                     }
-                    modoInteligente(); // aquí se ejecuta el modo inteligente
+                    modoInteligente(display, realWidth, realHeight);
                 }
             }
         }

@@ -18,8 +18,10 @@ struct {
 
 #include "Titulo.h"
 #include "Menu.h"
+#include "Inteligente.h"
+#include "Resolvedor.h"
 
-int realmain(){
+int realmain(){    
     //Set-up inicial
     srand(time(NULL));
     al_init(); //Inicia Allegro
