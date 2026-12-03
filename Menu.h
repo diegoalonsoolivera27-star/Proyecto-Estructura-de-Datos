@@ -6,8 +6,9 @@
 #include <allegro5/allegro_primitives.h>
 #include <allegro5/allegro_font.h>
 
-void modoManual();
+void modoManual(ALLEGRO_DISPLAY *, int, int);
 void modoInteligente(ALLEGRO_DISPLAY *, int, int);
+void fundidoMenu(bool, int, int, ALLEGRO_FONT *, int, int, int, int, int, int, int);
 
 void menu(ALLEGRO_DISPLAY *display, int realWidth, int realHeight, ALLEGRO_FONT *font){
     ALLEGRO_EVENT_QUEUE *cola = al_create_event_queue();
@@ -24,20 +25,15 @@ void menu(ALLEGRO_DISPLAY *display, int realWidth, int realHeight, ALLEGRO_FONT 
     int y3 = realHeight/2 + 30;          // botón inteligente
     int y4 = y3 + alto;
     int centroX = realWidth/2;
-
-    // Transición de aparición
-    for (float i = 1; i >= 0; i -= 0.05){
-        al_clear_to_color(al_map_rgb(255, 255, 255)); // dibuja la pantalla en blanco
-        al_draw_rectangle(x1, y1, x2, y2, color.negro, 5); // Dibuja los rectámgulos con texto del menú
-        al_draw_rectangle(x1, y3, x2, y4, color.negro, 5);
-        al_draw_text(font, color.negro, centroX, y1 + 60, ALLEGRO_ALIGN_CENTRE, "MODO MANUAL");
-        al_draw_text(font, color.negro, centroX, y3 + 60, ALLEGRO_ALIGN_CENTRE, "MODO INTELIGENTE");
-        al_draw_filled_rectangle(0, 0, realWidth, realHeight, al_map_rgba_f(i, i, i, i)); // empieza en opaco y se vuelve transparente
-        al_flip_display();
-        al_rest(0.02);
-    }
+    bool aparecer = true; // true cuando el menú debe aparecer con fundido (al entrar y al regresar de un modo)
 
     while (true){
+        // transición de aparición, solo al entrar al menú o al regresar de un modo
+        if (aparecer){
+            fundidoMenu(true, realWidth, realHeight, font, x1, y1, x2, y2, y3, y4, centroX);
+            aparecer = false;
+        }
+
         al_clear_to_color(al_map_rgb(255, 255, 255));
         al_draw_rectangle(x1, y1, x2, y2, color.negro, 5);
         al_draw_rectangle(x1, y3, x2, y4, color.negro, 5);
@@ -57,34 +53,36 @@ void menu(ALLEGRO_DISPLAY *display, int realWidth, int realHeight, ALLEGRO_FONT 
             int mx = evento.mouse.x, my = evento.mouse.y;
             if (mx >= x1 && mx <= x2){
                 if (my >= y1 && my <= y2){
-                    for (float i = 0; i <= 1; i+= 0.05){
-                        al_clear_to_color(al_map_rgb(255, 255, 255)); // dibuja la pantalla en blanco
-                        al_draw_rectangle(x1, y1, x2, y2, color.negro, 5); // Dibuja los rectámgulos con texto del menú
-                        al_draw_rectangle(x1, y3, x2, y4, color.negro, 5);
-                        al_draw_text(font, color.negro, centroX, y1 + 60, ALLEGRO_ALIGN_CENTRE, "MODO MANUAL");
-                        al_draw_text(font, color.negro, centroX, y3 + 60, ALLEGRO_ALIGN_CENTRE, "MODO INTELIGENTE");
-                        al_draw_filled_rectangle(0, 0, realWidth, realHeight, al_map_rgba_f(i, i, i, i)); // empieza en opaco y se vuelve transparente
-                        al_flip_display();
-                        al_rest(0.02);
-                    }    
-                    modoManual();  // aquí se ejecuta el modo manual
+                    fundidoMenu(false, realWidth, realHeight, font, x1, y1, x2, y2, y3, y4, centroX);
+                    modoManual(display, realWidth, realHeight);
+                    al_flush_event_queue(cola); // descarta los clics acumulados
+                    aparecer = true;
                 }
                 if (my >= y3 && my <= y4){
-                    for (float i = 0; i <= 1; i+= 0.05){
-                        al_clear_to_color(al_map_rgb(255, 255, 255)); // dibuja la pantalla en blanco
-                        al_draw_rectangle(x1, y1, x2, y2, color.negro, 5); // Dibuja los rectámgulos con texto del menú
-                        al_draw_rectangle(x1, y3, x2, y4, color.negro, 5);
-                        al_draw_text(font, color.negro, centroX, y1 + 60, ALLEGRO_ALIGN_CENTRE, "MODO MANUAL");
-                        al_draw_text(font, color.negro, centroX, y3 + 60, ALLEGRO_ALIGN_CENTRE, "MODO INTELIGENTE");
-                        al_draw_filled_rectangle(0, 0, realWidth, realHeight, al_map_rgba_f(i, i, i, i)); // empieza en opaco y se vuelve transparente
-                        al_flip_display();
-                        al_rest(0.02);
-                    }
+                    fundidoMenu(false, realWidth, realHeight, font, x1, y1, x2, y2, y3, y4, centroX);
                     modoInteligente(display, realWidth, realHeight);
+                    al_flush_event_queue(cola); // descarta los clics acumulados
+                    aparecer = true;
                 }
             }
         }
     }
+}
+
+// fundido: aparece = true / va de blanco al menú // false va del menú a blanco
+void fundidoMenu(bool aparece, int realWidth, int realHeight, ALLEGRO_FONT *font, 
+    int x1, int y1, int x2, int y2, int y3, int y4, int centroX){
+        for (float k = 0; k <= 1; k += 0.05){
+            float i = aparece ? 1 - k : k;  // opacidad del cuadro blanco
+            al_clear_to_color(al_map_rgb(255, 255, 255)); // dibuja la pantalla en blanco
+            al_draw_rectangle(x1, y1, x2, y2, color.negro, 5); // Dibuja los rectámgulos con texto del menú
+            al_draw_rectangle(x1, y3, x2, y4, color.negro, 5);
+            al_draw_text(font, color.negro, centroX, y1 + 60, ALLEGRO_ALIGN_CENTRE, "MODO MANUAL");
+            al_draw_text(font, color.negro, centroX, y3 + 60, ALLEGRO_ALIGN_CENTRE, "MODO INTELIGENTE");
+            al_draw_filled_rectangle(0, 0, realWidth, realHeight, al_map_rgba_f(i, i, i, i)); // cuadro blanco que aparece o desaparece
+            al_flip_display();
+            al_rest(0.02);
+        }
 }
 
 #endif

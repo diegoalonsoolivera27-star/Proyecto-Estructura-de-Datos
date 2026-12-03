@@ -19,6 +19,7 @@ struct {
 #include "Titulo.h"
 #include "Menu.h"
 #include "Inteligente.h"
+#include "Manual.h"
 #include "Resolvedor.h"
 
 int realmain(){    
