@@ -3,7 +3,7 @@
 
 #include <string>
 #include "Modo.h"
-#include "Puntuaciones.h"
+#include "Puntuacion.h"
 
 // muestra los jugadores ordenados de mayor a menor puntuación, 8 por página
 class ModoReporte : public Modo {
